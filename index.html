@@ -2,349 +2,582 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Interval Studio</title>
-<meta name="claude:search" content="A workout interval timer app for the phone with Tabata, EMOM, AMRAP, For Time and custom work/rest rounds, a built-in music player for your own audio files that can duck volume during rest, and customizable gradient themes. Big progress ring, beeps, vibration and screen wake lock. Similar to a CrossFit or HIIT timer.">
+<meta name="claude:search" content="A dark workout interval timer app for the phone with big colored pill buttons for AMRAP, For Time, EMOM, Tabata and a MIX timer that chains blocks. It has number-box setup screens, saved presets, a workout log with notes, a TV display mode, voice announcements and a custom background image. Looks like a CrossFit or HIIT gym timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--c1:#6d28d9;--c2:#0ea5e9;--ang:160deg;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--fg:#fff;--work:#34d399;--rest:#fbbf24}
+:root{--mc:#18c48f;--bgimg:linear-gradient(#000,#000)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%}
-body{background:linear-gradient(var(--ang),var(--c1),var(--c2)) fixed;color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:14px 14px 90px}
-main{max-width:520px;margin:0 auto}
-h1{font-size:20px;margin:4px 0 12px;letter-spacing:.3px}
-.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px;margin-bottom:14px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;padding:10px;background:rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-nav button{flex:1;max-width:160px;padding:12px;border:0;border-radius:14px;background:transparent;color:#fff;font-size:15px;opacity:.7}
-nav button.on{background:var(--glass2);opacity:1;font-weight:600}
-button{font:inherit;color:inherit;cursor:pointer}
-.btn{background:var(--glass2);border:0;border-radius:14px;padding:12px 16px}
-.btn.big{background:#fff;color:#111;font-weight:700;padding:14px 26px;font-size:18px}
-.btn:active{transform:scale(.97)}
-.modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-.modes button{white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;background:var(--glass)}
-.modes button.on{background:#fff;color:#111;font-weight:600}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{font-size:12px;opacity:.8;display:block;margin-bottom:3px}
-input[type=number],select{width:100%;padding:10px;border-radius:10px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:16px}
-.hide{display:none!important}
-.stage{text-align:center}
-.ring{position:relative;width:260px;height:260px;margin:6px auto}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:12}
-.ring .bg{stroke:rgba(255,255,255,.18)}
-.ring .fg{stroke:var(--work);stroke-linecap:round;transition:stroke-dashoffset .2s linear,stroke .3s}
-.ring.rest .fg{stroke:var(--rest)}
-.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.phase{font-size:15px;letter-spacing:2px;text-transform:uppercase;opacity:.9}
-.time{font-size:62px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
-.meta{opacity:.85;margin:8px 0 14px}
-.ctrl{display:flex;gap:10px;justify-content:center;align-items:center}
-.pl{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto}
-.pl li{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;cursor:pointer}
-.pl li.cur{background:var(--glass2);font-weight:600}
-.pl li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl li button{border:0;background:none;opacity:.7}
-.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.sw button{height:64px;border:2px solid transparent;border-radius:16px;font-size:11px;color:#fff;text-shadow:0 1px 3px #0008}
-.sw button.on{border-color:#fff}
-.row{display:flex;gap:12px;align-items:center;margin-top:10px}
-.row>*{flex:1}
-input[type=color]{width:100%;height:44px;border:0;border-radius:10px;background:none;padding:0}
-input[type=range]{width:100%}
-.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
-.note{font-size:12px;opacity:.7;margin-top:8px}
-.np{font-size:14px;opacity:.9;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html,body{margin:0;height:100%;background:#000}
+body{font-family:Poppins,system-ui,sans-serif;color:#fff;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.view{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);overflow-y:auto;overflow-x:hidden}
+.view.on{display:flex}
+.dark{background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.78)),var(--bgimg) center/cover fixed,#000;color:#fff}
+.light{background:#f7f7f7;color:#111}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:64px;margin:0 -8px}
+.top .ib{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;font-size:10px;letter-spacing:.3px}
+.top .grp{display:flex;gap:6px}
+/* home */
+.logo{text-align:center;margin:6vh 0 8vh}
+.logo b{font-size:44px;letter-spacing:-1px;font-weight:600;display:block;line-height:1}
+.logo span{font-size:22px;font-weight:400}
+.pills{display:flex;flex-direction:column;gap:14px;max-width:420px;width:100%;margin:0 auto}
+.pill{height:64px;border-radius:999px;font-size:21px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;transition:transform .1s}
+.pill:active{transform:scale(.97)}
+.homelink{margin:auto auto 28px;display:flex;align-items:center;gap:10px;font-size:20px;text-transform:uppercase;padding:12px}
+/* cfg */
+.cfg{max-width:440px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;flex:1}
+.cfg h1{font-size:46px;margin:6vh 0 8px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.cfg .desc{font-size:19px;margin:0 0 26px;line-height:1.35}
+.rows{display:flex;flex-direction:column;gap:14px;align-items:center}
+.row{display:flex;align-items:center;gap:20px;font-size:38px;font-weight:500;justify-content:center;width:100%}
+.row .l{min-width:140px}
+.row.pre .l{text-align:right}
+.row:not(.pre) .l{text-align:left}
+.box{min-width:88px;height:88px;padding:0 14px;border:2px solid var(--mc);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600;background:#000}
+.link{display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;margin:22px 0 4px;opacity:.95}
+.link.dim{opacity:.55}
+.link .c{width:36px;height:36px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1}
+.chips{display:flex;gap:12px;justify-content:center;margin-top:auto;padding-top:20px}
+.chip{background:#1d1d1d;border-radius:999px;padding:12px 18px;font-size:15px;white-space:nowrap}
+.start{margin:14px 0 24px;height:70px;border-radius:999px;background:var(--mc);font-size:26px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.start small{font-size:14px;font-weight:500;margin-top:-2px}
+/* run */
+#v-run{background:linear-gradient(var(--rc,#000dd),var(--rc,#000dd)),var(--bgimg) center/cover,#000;transition:background .3s;text-align:center}
+.rtop{display:flex;justify-content:space-between;align-items:center;min-height:64px}
+.rmid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.rlab{font-size:28px;letter-spacing:4px;text-transform:uppercase;font-weight:600}
+.rtime{font-size:clamp(84px,30vw,200px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-3px;margin:8px 0}
+.rsub{font-size:22px;opacity:.95;min-height:32px}
+.rnext{opacity:.7;margin-top:10px;font-size:16px;min-height:24px}
+.rbar{width:80%;max-width:360px;height:8px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:22px;overflow:hidden}
+.rbar i{display:block;height:100%;background:#fff;width:0}
+.rbtm{padding:14px 0 28px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.rctl{display:flex;gap:18px;align-items:center}
+.rb{width:60px;height:60px;border-radius:50%;background:rgba(0,0,0,.28);display:grid;place-items:center;font-size:22px}
+.rb.big{width:96px;height:96px;background:#fff;color:#111;font-size:34px}
+.rbtn{background:rgba(0,0,0,.3);border-radius:999px;padding:14px 30px;font-size:20px;font-weight:600}
+/* light views */
+.ltitle{font-size:20px;font-weight:600;text-align:center}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h3{margin:0 0 10px;font-size:19px}
+.light input[type=text],.light textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:14px;font:inherit;font-size:17px;background:#fff;color:#111}
+.light label{font-size:14px;color:#555;display:block;margin:12px 0 6px}
+.blue{background:#5470fb;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600}
+.tvprev{background:#0b0b0d;color:#fff;border-radius:22px;padding:16px 20px;text-align:center;margin:14px 0}
+.tvprev .h{display:flex;justify-content:space-between;color:#999;font-size:14px}
+.tvprev .live{color:#5470fb;font-weight:600;letter-spacing:2px;margin-top:14px;font-size:14px}
+.tvprev .live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f33;margin-right:6px}
+.tvprev .t{font-size:62px;font-weight:700;color:#5470fb;text-shadow:0 0 24px #5470fb66;font-variant-numeric:tabular-nums}
+.tvprev img{height:36px;border-radius:6px;margin-top:6px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;font-size:17px}
+.sw:last-child{border:0}
+.tog{width:50px;height:30px;border-radius:15px;background:#ccc;position:relative;transition:.2s;flex:none}
+.tog:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on{background:#5470fb}.tog.on:after{left:23px}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;font:inherit;background:#fff}
+.entry{display:flex;gap:12px;align-items:flex-start}
+.entry .d{width:12px;height:12px;border-radius:50%;margin-top:7px;flex:none}
+.entry b{font-size:17px}.entry small{display:block;color:#666}.entry p{margin:6px 0 0;color:#333;font-size:15px;white-space:pre-wrap}
+.entry .x{margin-left:auto;color:#999;font-size:18px;padding:4px 8px}
+.empty{text-align:center;color:#777;padding:40px 10px}
+/* drawer */
+#drawer{position:fixed;inset:0;z-index:50;display:none}
+#drawer.on{display:block}
+#drawer .sc{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+#drawer aside{position:absolute;left:0;top:0;bottom:0;width:84%;max-width:360px;background:#f8f8f8;color:#111;padding:calc(env(safe-area-inset-top) + 40px) 22px 22px;display:flex;flex-direction:column;animation:sl .2s}
+@keyframes sl{from{transform:translateX(-100%)}}
+#drawer .brand{text-align:center;font-size:28px;font-weight:600;padding-bottom:18px;border-bottom:1px solid #ddd;margin-bottom:34px}
+#drawer .it{display:flex;gap:16px;align-items:center;font-size:21px;padding:16px 4px;text-align:left}
+/* modal */
+#modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
+#modal.on{display:flex}
+#modal .m{background:#1b1b1b;color:#fff;border-radius:24px;padding:22px;width:100%;max-width:400px;max-height:88vh;overflow:auto}
+#modal h2{margin:0 0 14px;font-size:21px;text-align:center}
+#modal input,#modal textarea{background:#000;color:#fff;border:2px solid var(--mc);border-radius:14px;padding:12px;font:inherit;font-size:28px;text-align:center;width:100%}
+#modal textarea{font-size:16px;text-align:left;border-color:#444;min-height:90px}
+#modal input.t{font-size:18px;text-align:left;border-color:#444}
+#modal .two{display:flex;gap:12px;align-items:flex-end}#modal .two div{flex:1;text-align:center;font-size:13px;opacity:.8}
+#modal .btns{display:flex;gap:10px;margin-top:18px}
+#modal .btns button{flex:1;padding:14px;border-radius:14px;background:#333;font-weight:600}
+#modal .btns button.p{background:var(--mc);color:#fff}
+#modal .li{display:flex;align-items:center;gap:8px;padding:12px;background:#262626;border-radius:12px;margin-bottom:8px}
+#modal .li span{flex:1}
+#modal .li button{padding:4px 10px;background:none;opacity:.8}
+.blk{display:flex;align-items:center;gap:12px;background:#1b1b1b;border-left:6px solid var(--bc);border-radius:14px;padding:14px;margin-bottom:10px;text-align:left}
+.blk div{flex:1}.blk small{display:block;opacity:.7}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.addrow button{padding:10px 16px;border-radius:999px;font-weight:600}
+#tvfull{position:fixed;inset:0;z-index:90;background:#0b0b0d;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+#tvfull.on{display:flex}
+#tvfull .t{font-size:min(34vw,56vh);font-weight:700;color:#5470fb;font-variant-numeric:tabular-nums;line-height:1}
+#tvfull .p{font-size:min(7vw,6vh);margin:10px;letter-spacing:4px;text-transform:uppercase}
+#tvfull .h{position:absolute;top:18px;left:24px;right:24px;display:flex;justify-content:space-between;color:#999;font-size:20px}
+#tvfull img{position:absolute;bottom:20px;height:60px}
 </style>
 </head>
 <body>
-<main>
-<h1>⏱ Interval Studio</h1>
 
-<!-- TIMER -->
-<section id="v-timer">
-  <div class="modes" id="modes"></div>
-  <div class="card" id="cfg">
-    <div class="grid" id="fields"></div>
-    <div class="note" id="sum"></div>
-  </div>
-  <div class="card stage">
-    <div class="ring" id="ring">
-      <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52"/></svg>
-      <div class="mid"><div class="phase" id="phase">Bereit</div><div class="time" id="time">00:00</div></div>
-    </div>
-    <div class="meta" id="meta">&nbsp;</div>
-    <div class="ctrl">
-      <button class="btn" id="reset" aria-label="Reset">↺</button>
-      <button class="btn big" id="go">Start</button>
-      <button class="btn" id="skip" aria-label="Weiter">⏭</button>
-    </div>
-  </div>
-  <div class="card">
-    <div class="chk"><input type="checkbox" id="oSound" checked><label for="oSound" style="margin:0;font-size:14px;opacity:1">Töne</label></div>
-    <div class="chk"><input type="checkbox" id="oVib" checked><label for="oVib" style="margin:0;font-size:14px;opacity:1">Vibration</label></div>
-    <div class="chk"><input type="checkbox" id="oWake" checked><label for="oWake" style="margin:0;font-size:14px;opacity:1">Bildschirm anlassen</label></div>
+<!-- HOME -->
+<section class="view dark on" id="v-home">
+  <div class="top"><button class="ib" data-act="drawer" aria-label="Menü"></button><button class="ib" data-go="tv" aria-label="TV"></button></div>
+  <div class="logo"><b>interval</b><b style="font-weight:300">studio</b><span>TIMER</span></div>
+  <div class="pills" id="pills"></div>
+  <button class="homelink" data-go="log"></button>
+</section>
+
+<!-- CONFIG -->
+<section class="view dark" id="v-cfg">
+  <div class="top"><button class="ib" data-go="home" aria-label="Zurück"></button><div class="grp"><button class="ib" data-go="tv"></button><button class="ib" data-go="set"></button><button class="ib" id="presetBtn"></button></div></div>
+  <div class="cfg">
+    <h1 id="cTitle"></h1>
+    <p class="desc" id="cDesc"></p>
+    <div class="rows" id="cRows"></div>
+    <div id="cExtra"></div>
+    <div class="chips"><button class="chip" id="cNote">Notizen hinzufügen</button><button class="chip" id="cShare">Workout teilen</button></div>
+    <button class="start" id="cStart"></button>
   </div>
 </section>
 
-<!-- MUSIC -->
-<section id="v-music" class="hide">
-  <div class="card">
-    <div class="np" id="np">Keine Musik geladen</div>
-    <div class="ctrl">
-      <button class="btn" id="mPrev">⏮</button>
-      <button class="btn big" id="mPlay">▶</button>
-      <button class="btn" id="mNext">⏭</button>
-    </div>
-    <input type="range" id="mSeek" min="0" max="1000" value="0" style="margin-top:12px">
-    <label style="margin-top:8px">Lautstärke</label>
-    <input type="range" id="mVol" min="0" max="100" value="80">
-    <div class="chk"><input type="checkbox" id="mAuto"><label for="mAuto" style="margin:0;font-size:14px;opacity:1">Musik startet mit dem Workout</label></div>
-    <div class="chk"><input type="checkbox" id="mDuck" checked><label for="mDuck" style="margin:0;font-size:14px;opacity:1">Leiser in Pausen</label></div>
-    <div class="chk"><input type="checkbox" id="mShuf"><label for="mShuf" style="margin:0;font-size:14px;opacity:1">Zufällig</label></div>
-  </div>
-  <div class="card">
-    <button class="btn" id="mAdd">＋ Songs hinzufügen</button>
-    <input type="file" id="mFile" accept="audio/*" multiple class="hide">
-    <ul class="pl" id="pl"></ul>
-    <div class="note">Songs bleiben nur auf deinem Gerät und müssen nach dem Neuladen erneut gewählt werden.</div>
+<!-- MIX -->
+<section class="view dark" id="v-mix">
+  <div class="top"><button class="ib" data-go="home" aria-label="Zurück"></button><div class="grp"><button class="ib" id="mixPresetBtn"></button></div></div>
+  <div class="cfg" style="--mc:#9aa0a6">
+    <h1 style="margin-top:2vh">MIX</h1>
+    <p class="desc">Kombiniere mehrere Timer zu deinem eigenen Workout-Flow.</p>
+    <div id="mixList"></div>
+    <div class="addrow" id="mixAdd"></div>
+    <div class="chips"><button class="chip" id="mNote">Notizen hinzufügen</button><button class="chip" id="mShare">Workout teilen</button></div>
+    <button class="start" id="mStart" style="background:#fff;color:#111"></button>
   </div>
 </section>
 
-<!-- STYLE -->
-<section id="v-style" class="hide">
-  <div class="card">
-    <label>Designs</label>
-    <div class="sw" id="sw"></div>
+<!-- RUN -->
+<section class="view" id="v-run">
+  <div class="rtop"><button class="ib" id="rClose" aria-label="Beenden"></button><div id="rTitle" style="font-weight:600;letter-spacing:2px"></div><button class="ib" id="rTv"></button></div>
+  <div class="rmid">
+    <div class="rlab" id="rLab"></div>
+    <div class="rtime" id="rTime">00:00</div>
+    <div class="rsub" id="rSub"></div>
+    <div class="rbar"><i id="rBar"></i></div>
+    <div class="rnext" id="rNext"></div>
   </div>
-  <div class="card">
-    <label>Eigener Verlauf</label>
-    <div class="row"><div><label>Farbe 1</label><input type="color" id="c1"></div><div><label>Farbe 2</label><input type="color" id="c2"></div></div>
-    <label style="margin-top:12px">Winkel</label>
-    <input type="range" id="ang" min="0" max="360">
+  <div class="rbtm">
+    <button class="rbtn" id="rRound"></button>
+    <div class="rctl"><button class="rb" id="rReset">↺</button><button class="rb big" id="rGo">❚❚</button><button class="rb" id="rSkip">⏭</button></div>
   </div>
 </section>
-</main>
 
-<nav id="nav">
-  <button data-v="timer" class="on">⏱ Timer</button>
-  <button data-v="music">🎵 Musik</button>
-  <button data-v="style">🎨 Design</button>
-</nav>
+<!-- LOG -->
+<section class="view light" id="v-log">
+  <div class="top"><button class="ib" data-go="home"></button><div class="ltitle">Workout-Log</div><span style="width:42px"></span></div>
+  <div id="logList"></div>
+</section>
+
+<!-- STRETCH -->
+<section class="view light" id="v-stretch">
+  <div class="top"><button class="ib" data-go="home"></button><div class="ltitle">Cool-Down &amp; Stretch</div><span style="width:42px"></span></div>
+  <div class="card"><label style="margin-top:0">Dauer pro Dehnung</label><select id="sDur"><option value="20">20 Sekunden</option><option value="30" selected>30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option></select></div>
+  <div class="card" id="sList"></div>
+  <button class="blue" id="sStart" style="width:100%;font-size:20px;padding:16px;margin-bottom:24px">Starten</button>
+</section>
+
+<!-- TV -->
+<section class="view light" id="v-tv">
+  <div class="top"><button class="ib" data-go="home"></button><div class="ltitle">TV-Konfiguration</div><span style="width:42px"></span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><h3 style="margin:0;font-size:22px">Live-Vorschau</h3><button class="blue" id="tvMirror">⎚ Jetzt spiegeln</button></div>
+  <div class="tvprev"><div class="h"><span id="tvBoxP"></span><span id="tvDateP"></span></div><div class="live">LIVE</div><div class="t" id="tvTimeP">00:00</div><img id="tvLogoP" alt="" hidden></div>
+  <div class="card">
+    <h3>Anzeige</h3>
+    <label style="margin-top:0">Coach (optional)</label><input type="text" id="tvCoach" placeholder="z. B. Heidi">
+    <label>Box-Name (optional)</label><input type="text" id="tvBox" placeholder="z. B. CrossFit Elbwerk">
+    <label>Logo (optional)</label>
+    <div style="display:flex;align-items:center;gap:14px"><button class="blue" id="tvLogoBtn">Logo auswählen</button><button id="tvLogoDel" style="color:#999">Entfernen</button></div>
+    <input type="file" id="tvLogoFile" accept="image/*" hidden>
+  </div>
+  <div class="card"><div class="sw"><span>Round-Button verstecken</span><div class="tog" data-set="hideRound"></div></div></div>
+  <div class="note" style="color:#777;font-size:13px;margin:0 4px 24px">„Jetzt spiegeln“ öffnet eine Vollbild-Anzeige für Chromecast oder Screen Mirroring. Tippe darauf, um sie zu schließen.</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view light" id="v-set">
+  <div class="top"><button class="ib" data-go="home"></button><div class="ltitle">Einstellungen</div><span style="width:42px"></span></div>
+  <div class="card">
+    <div class="sw"><span>Töne</span><div class="tog" data-set="sound"></div></div>
+    <div class="sw"><span>Vibration</span><div class="tog" data-set="vib"></div></div>
+    <div class="sw"><span>Bildschirm anlassen</span><div class="tog" data-set="wake"></div></div>
+    <div class="sw"><span>Sprachansagen</span><div class="tog" data-set="voice"></div></div>
+  </div>
+  <div class="card">
+    <label style="margin-top:0">Stimme</label><select id="setVoice"></select>
+    <label>Vorlaufzeit vor dem Start</label><select id="setPrep"><option value="3">3 Sekunden</option><option value="5">5 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option></select>
+  </div>
+  <div class="card">
+    <h3>Hintergrundbild</h3>
+    <div style="display:flex;gap:14px;align-items:center"><button class="blue" id="bgBtn">Bild auswählen</button><button id="bgDel" style="color:#999">Entfernen</button></div>
+    <input type="file" id="bgFile" accept="image/*" hidden>
+  </div>
+  <div class="card"><button id="clearLog" style="color:#d33;font-size:16px">Workout-Log löschen</button></div>
+</section>
+
+<div id="drawer"><div class="sc" data-act="drawer"></div><aside>
+  <div class="brand">interval studio</div>
+  <button class="it" data-go="home" data-ic="timer">Timer</button>
+  <button class="it" data-go="log" data-ic="log">Workout-Log</button>
+  <button class="it" data-go="stretch" data-ic="stretch">Cool-Down &amp; Stretch</button>
+  <button class="it" data-go="tv" data-ic="tv">TV-Anzeige</button>
+  <button class="it" data-go="set" data-ic="gear">Einstellungen</button>
+</aside></div>
+
+<div id="modal"><div class="m" id="mBody"></div></div>
+<div id="tvfull"><div class="h"><span id="tvBoxF"></span><span id="tvDateF"></span></div><div class="p" id="tvPhaseF"></div><div class="t" id="tvTimeF">00:00</div><img id="tvLogoF" alt="" hidden></div>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const store={get(k,d){try{const v=localStorage.getItem('is_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-             set(k,v){try{localStorage.setItem('is_'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('is2_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('is2_'+k,JSON.stringify(v))}catch(e){}}};
+const IC={back:'<path d="M15 5l-7 7 7 7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ tv:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ log:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
+ stretch:'<circle cx="12" cy="5" r="2"/><path d="M12 8v6M7 11l5 2 5-2M9 21l3-7 3 7"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const lab=(n,t)=>`${ic(n)}${t?`<span>${t}</span>`:''}`;
+$$('[data-act=drawer]').forEach(e=>{if(e.tagName==='BUTTON')e.innerHTML=ic('menu')});
+$$('.top [data-go=home]').forEach(e=>e.innerHTML=ic('back'));
+$$('.top [data-go=tv]').forEach(e=>e.innerHTML=lab('tv','TV'));
+$$('.top [data-go=set]').forEach(e=>e.innerHTML=lab('gear','OPTIONEN'));
+$('#presetBtn').innerHTML=lab('tag','PRESETS');$('#mixPresetBtn').innerHTML=lab('tag','PRESETS');
+$('#rClose').innerHTML=ic('x');$('#rTv').innerHTML=ic('tv');
+$('.homelink').innerHTML=ic('log')+'Workout-Log';
+$$('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
+$$('#v-log .top [data-go],#v-stretch .top [data-go],#v-tv .top [data-go],#v-set .top [data-go]').forEach(e=>e.innerHTML=ic('back'));
+
+/* ---------- settings ---------- */
+const SET=Object.assign({sound:true,vib:true,wake:true,voice:true,hideRound:false,prep:10,voiceName:''},store.get('set',{}));
+const saveSet=()=>store.set('set',SET);
+$$('.tog').forEach(t=>{const k=t.dataset.set;t.classList.toggle('on',!!SET[k]);t.onclick=()=>{SET[k]=!SET[k];t.classList.toggle('on',SET[k]);saveSet()}});
+$('#setPrep').value=SET.prep;$('#setPrep').onchange=e=>{SET.prep=+e.target.value;saveSet()};
+function fillVoices(){
+  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]);const sel=$('#setVoice');
+  const list=vs.filter(v=>/^de/i.test(v.lang)).concat(vs.filter(v=>!/^de/i.test(v.lang)));
+  sel.innerHTML=list.length?list.map(v=>`<option value="${v.name}">${v.name} (${v.lang})</option>`).join(''):'<option>Standard</option>';
+  if(SET.voiceName)sel.value=SET.voiceName;
+}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=fillVoices;}fillVoices();
+$('#setVoice').onchange=e=>{SET.voiceName=e.target.value;saveSet();say('Los geht\'s')};
+function say(t){
+  if(!SET.voice||!window.speechSynthesis)return;
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';
+    const v=speechSynthesis.getVoices().find(x=>x.name===SET.voiceName);if(v){u.voice=v;u.lang=v.lang}
+    speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function resizeImg(file,max,cb){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file);
+}
+function applyBg(){const b=store.get('bg',null);document.documentElement.style.setProperty('--bgimg',b?`url(${b})`:'linear-gradient(#000,#000)')}
+$('#bgBtn').onclick=()=>$('#bgFile').click();
+$('#bgFile').onchange=e=>{const f=e.target.files[0];if(f)resizeImg(f,1100,d=>{store.set('bg',d);applyBg()});e.target.value=''};
+$('#bgDel').onclick=()=>{store.set('bg',null);applyBg()};
+applyBg();
 
 /* ---------- navigation ---------- */
-$$('#nav button').forEach(b=>b.onclick=()=>{
-  $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['timer','music','style'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
+let curView='home';
+function go(v){
+  if(v==='drawer'){$('#drawer').classList.toggle('on');return}
+  $('#drawer').classList.remove('on');
+  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));curView=v;
+  if(v==='log')renderLog();if(v==='tv')renderTv();if(v==='stretch')renderStretch();
+  if(v==='mix')renderMix();
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-go],[data-act]');if(!a)return;
+  if(a.dataset.act==='drawer')go('drawer');else go(a.dataset.go);
 });
 
-/* ---------- modes & config ---------- */
-const MODES={
-  tabata:{name:'Tabata',f:[['work','Arbeit (s)',20],['rest','Pause (s)',10],['rounds','Runden',8]]},
-  emom:{name:'EMOM',f:[['mins','Minuten',10],['every','Alle (s)',60]]},
-  amrap:{name:'AMRAP',f:[['mins','Minuten',12]]},
-  custom:{name:'Intervall',f:[['work','Arbeit (s)',40],['rest','Pause (s)',20],['rounds','Runden',6],['sets','Sätze',1],['setrest','Satzpause (s)',60]]},
-  fortime:{name:'For Time',f:[['cap','Zeitlimit (min, 0 = keins)',0]]}
+/* ---------- model ---------- */
+const COL={amrap:'#eb8d1e',fortime:'#5470fb',emom:'#a000e0',tabata:'#18c48f',mix:'#444'};
+const NAME={amrap:'AMRAP',fortime:'FOR TIME',emom:'EMOM',tabata:'TABATA',mix:'MIX'};
+const DEF={amrap:{time:720,sets:1,setrest:60},fortime:{cap:0},emom:{every:60,mins:10,death:false,sets:1,setrest:60},tabata:{rounds:8,work:20,rest:10,sets:1,setrest:60}};
+const P=store.get('P',{});for(const m in DEF)P[m]=Object.assign({},DEF[m],P[m]||{});
+let MIX=store.get('mix',[{m:'amrap',p:Object.assign({},DEF.amrap,{time:300}),gap:30},{m:'tabata',p:Object.assign({},DEF.tabata),gap:30}]);
+const saveP=()=>{store.set('P',P);store.set('mix',MIX)};
+let mode='tabata',notes='';
+const pad=n=>String(n).padStart(2,'0');
+const fmt=s=>{s=Math.max(0,Math.ceil(s-1e-9));const h=s/3600|0,m=(s%3600)/60|0;return(h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
+function words(s){const m=s/60|0,x=s%60;return m&&x?`${m} Min ${x} Sek`:m?`${m} Minute${m>1?'n':''}`:`${x} Sekunden`}
+
+$('#pills').innerHTML=['amrap','fortime','emom','tabata','mix'].map(m=>`<button class="pill" data-m="${m}" style="background:${COL[m]}">${NAME[m]}</button>`).join('');
+$('#pills').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;
+  if(b.dataset.m==='mix'){go('mix')}else{mode=b.dataset.m;notes='';renderCfg();go('cfg')}};
+
+/* generic field defs */
+const FIELDS={
+  amrap:[['time','Zeit','time','pre']],
+  fortime:[['cap','Limit','time','pre']],
+  emom:[['every','Alle','time','pre'],['mins','für','count','pre']],
+  tabata:[['rounds','Runden','count'],['work','Work','time'],['rest','Rest','time']]
 };
-let mode=store.get('mode','tabata'),cfg=store.get('cfg',{});
-const val=(m,k,d)=>(cfg[m]&&cfg[m][k]!=null)?cfg[m][k]:d;
-
-function buildModes(){
-  const el=$('#modes');el.innerHTML='';
-  Object.entries(MODES).forEach(([k,m])=>{
-    const b=document.createElement('button');b.textContent=m.name;b.className=k==mode?'on':'';
-    b.onclick=()=>{if(S.state!=='idle')reset();mode=k;store.set('mode',k);buildModes();buildFields();rebuild()};
-    el.append(b)});
-}
-function buildFields(){
-  const el=$('#fields');el.innerHTML='';
-  MODES[mode].f.forEach(([k,l,d])=>{
-    const w=document.createElement('div');
-    w.innerHTML=`<label>${l}</label><input type="number" inputmode="numeric" min="0" value="${val(mode,k,d)}">`;
-    w.querySelector('input').oninput=e=>{(cfg[mode]=cfg[mode]||{})[k]=Math.max(0,+e.target.value||0);store.set('cfg',cfg);if(S.state==='idle')rebuild()};
-    el.append(w)});
-}
-const g=(k,d)=>val(mode,k,d);
-
-function plan(){
-  const P=[];const prep=3;
-  if(mode==='fortime'){return{up:true,cap:g('cap',0)*60,phases:[]}}
-  P.push({t:'prep',label:'Los gehts',dur:prep});
-  if(mode==='tabata'||mode==='custom'){
-    const sets=mode==='custom'?Math.max(1,g('sets',1)):1;
-    const R=Math.max(1,g('rounds',8));
-    for(let s=1;s<=sets;s++){
+function blockPhases(m,p){
+  const out=[],sets=Math.max(1,p.sets||1);
+  for(let s=1;s<=sets;s++){
+    const st=sets>1?`Set ${s}/${sets}`:'';
+    if(m==='amrap')out.push({k:'work',dur:p.time,label:'AMRAP',sub:st,m,amrap:1});
+    else if(m==='fortime')out.push({k:'up',dur:p.cap||0,label:'FOR TIME',sub:st,m});
+    else if(m==='emom'){
+      const every=Math.max(1,p.every),n=p.death?150:Math.max(1,Math.floor(p.mins*60/every));
+      for(let r=1;r<=n;r++)out.push({k:'work',dur:every,label:p.death?'Minute '+r:'EMOM',sub:[st,p.death?'':`Runde ${r}/${n}`].filter(Boolean).join(' · '),m});
+    }else if(m==='tabata'){
+      const R=Math.max(1,p.rounds);
       for(let r=1;r<=R;r++){
-        P.push({t:'work',label:'Arbeit',dur:g('work',20),r,R,s,sets});
-        const last=r==R;
-        if(!last&&g('rest',10)>0)P.push({t:'rest',label:'Pause',dur:g('rest',10),r,R,s,sets});
+        out.push({k:'work',dur:Math.max(1,p.work),label:'Work',sub:[st,`Runde ${r}/${R}`].filter(Boolean).join(' · '),m});
+        if(r<R&&p.rest>0)out.push({k:'rest',dur:p.rest,label:'Rest',sub:[st,`Runde ${r}/${R}`].filter(Boolean).join(' · '),m});
       }
-      if(s<sets&&g('setrest',60)>0)P.push({t:'rest',label:'Satzpause',dur:g('setrest',60),r:R,R,s,sets});
     }
-  }else if(mode==='emom'){
-    const n=Math.max(1,g('mins',10));
-    for(let r=1;r<=n;r++)P.push({t:'work',label:'Minute '+r,dur:Math.max(1,g('every',60)),r,R:n,s:1,sets:1});
-  }else if(mode==='amrap'){
-    P.push({t:'work',label:'AMRAP',dur:Math.max(1,g('mins',12))*60,r:1,R:1,s:1,sets:1});
+    if(s<sets&&p.setrest>0)out.push({k:'rest',dur:p.setrest,label:'Satzpause',sub:st,m});
   }
-  return{up:false,phases:P};
+  return out;
 }
-const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=s/60|0;return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const C=2*Math.PI*52;$('#fg').style.strokeDasharray=C;
+const openEnded=ph=>ph.some(x=>x.k==='up'&&!x.dur)||ph.some(x=>x.m==='emom'&&x.label.startsWith('Minute'));
+const totalOf=ph=>ph.reduce((a,x)=>a+x.dur,0);
+function describe(m,p){
+  const s=p.sets>1?` · ${p.sets} Sets`:'';
+  if(m==='amrap')return `AMRAP ${fmt(p.time)}${s}`;
+  if(m==='fortime')return p.cap?`For Time, Limit ${fmt(p.cap)}`:'For Time';
+  if(m==='emom')return p.death?`EMOM alle ${fmt(p.every)}, Death By`:`EMOM alle ${fmt(p.every)} für ${p.mins} Min${s}`;
+  return `Tabata ${p.rounds}× ${p.work}s / ${p.rest}s${s}`;
+}
+
+/* ---------- boxes / modal ---------- */
+function modal(html,mount){$('#mBody').innerHTML=html;$('#modal').classList.add('on');mount&&mount($('#mBody'))}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+function editVal(kind,cur,title,cb){
+  const body=kind==='time'
+   ?`<div class="two"><div>Min<input id="e1" type="number" inputmode="numeric" min="0" value="${cur/60|0}"></div><div>Sek<input id="e2" type="number" inputmode="numeric" min="0" max="59" value="${cur%60}"></div></div>`
+   :`<input id="e1" type="number" inputmode="numeric" min="0" value="${cur}">`;
+  modal(`<h2>${title}</h2>${body}<div class="btns"><button id="eNo">Abbrechen</button><button class="p" id="eOk">OK</button></div>`,m=>{
+    m.style.setProperty('--mc',getComputedStyle(document.documentElement).getPropertyValue('--mc'));
+    $('#e1').focus();$('#e1').select();
+    $('#eNo').onclick=closeModal;
+    $('#eOk').onclick=()=>{const a=Math.max(0,parseInt($('#e1').value)||0);const v=kind==='time'?a*60+Math.min(59,Math.max(0,parseInt($('#e2').value)||0)):a;closeModal();cb(v)};
+  });
+}
+function boxHtml(k,kind,v){return `<div class="box" data-k="${k}" data-kind="${kind}">${kind==='time'?fmt(v):v}</div>`}
+
+/* ---------- config screen ---------- */
+function renderCfg(){
+  const p=P[mode];document.documentElement.style.setProperty('--mc',COL[mode]);
+  $('#cTitle').textContent=NAME[mode];
+  const dsc={amrap:`As many rounds as possible in ${words(p.time)}`,
+    fortime:p.cap?`So schnell wie möglich – Limit ${words(p.cap)}`:'So schnell wie möglich',
+    emom:p.death?`Jede ${words(p.every)} – so lange du schaffst („Death By“)`:`Jede ${p.every===60?'Minute':words(p.every)} on a minute for ${p.mins} Minuten`,
+    tabata:'Stelle deinen Tabata Timer ein'}[mode];
+  $('#cDesc').textContent=dsc;
+  let fields=FIELDS[mode].filter(f=>!(mode==='emom'&&p.death&&f[0]==='mins'));
+  const rows=fields.map(([k,l,kind,pre])=>`<div class="row ${pre?'pre':''}">${pre?`<span class="l">${l}</span>`:''}${boxHtml(k,kind,p[k])}${pre?'':`<span class="l">${l}</span>`}</div>`);
+  if(p.sets>1){rows.push(`<div class="row">${boxHtml('sets','count',p.sets)}<span class="l">Sets</span></div>`);
+    rows.push(`<div class="row">${boxHtml('setrest','time',p.setrest)}<span class="l" style="font-size:26px">Satzpause</span></div>`)}
+  $('#cRows').innerHTML=rows.join('');
+  let ex='';
+  if(mode!=='fortime')ex+=p.sets>1?`<button class="link" data-x="nosets"><span class="c">−</span>Sets entfernen</button>`:`<button class="link" data-x="sets"><span class="c">+</span>Sets hinzufügen (optional)</button>`;
+  if(mode==='emom')ex+=`<button class="link ${p.death?'':'dim'}" data-x="death"><span class="c">∞</span>So lange wie möglich („Death By“)${p.death?' ✓':''}</button>`;
+  $('#cExtra').innerHTML=ex;
+  const ph=blockPhases(mode,p);
+  $('#cStart').innerHTML=`START${openEnded(ph)?'':`<small>Gesamtzeit: ${fmt(totalOf(ph))}</small>`}`;
+  $('#cNote').textContent=notes?'Notiz bearbeiten':'Notizen hinzufügen';
+}
+$('#cRows').onclick=e=>{const b=e.target.closest('.box');if(!b)return;const k=b.dataset.k,kind=b.dataset.kind;
+  editVal(kind,P[mode][k],{rounds:'Runden',work:'Work',rest:'Rest',time:'Zeit',cap:'Zeitlimit (0 = offen)',every:'Alle',mins:'Minuten',sets:'Sets',setrest:'Satzpause'}[k]||k,v=>{
+    if(k==='sets')v=Math.max(1,v);P[mode][k]=v;saveP();renderCfg()})};
+$('#cExtra').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const p=P[mode],x=b.dataset.x;
+  if(x==='sets')p.sets=2;if(x==='nosets')p.sets=1;if(x==='death')p.death=!p.death;saveP();renderCfg()};
+$('#cNote').onclick=()=>askNote(t=>{notes=t;renderCfg()});
+function askNote(cb){modal(`<h2>Notizen</h2><textarea id="nt" placeholder="z. B. 21-15-9 Thrusters &amp; Pull-ups">${notes.replace(/</g,'&lt;')}</textarea><div class="btns"><button id="nNo">Abbrechen</button><button class="p" id="nOk">Speichern</button></div>`,()=>{
+  $('#nNo').onclick=closeModal;$('#nOk').onclick=()=>{const t=$('#nt').value;closeModal();cb(t)}})}
+async function share(text){
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){}
+  try{await navigator.clipboard.writeText(text);toast('Workout kopiert')}catch(e){modal(`<h2>Workout teilen</h2><textarea style="min-height:120px">${text}</textarea><div class="btns"><button class="p" onclick="closeModal()">OK</button></div>`)}
+}
+function toast(t){modal(`<h2>${t}</h2><div class="btns"><button class="p" onclick="closeModal()">OK</button></div>`)}
+$('#cShare').onclick=()=>share(describe(mode,P[mode])+(notes?'\n'+notes:'')+'\n– Interval Studio');
+$('#cStart').onclick=()=>startWorkout(blockPhases(mode,P[mode]),{title:NAME[mode],m:mode,desc:describe(mode,P[mode])});
+
+/* presets */
+function presetSheet(getCur,apply){
+  const all=store.get('presets',[]);const key=mode==='mix'?'mix':mode;
+  const mine=all.map((x,i)=>({...x,i})).filter(x=>x.key===key);
+  modal(`<h2>Presets</h2><input class="t" id="pn" placeholder="Name für aktuellen Timer"><div class="btns" style="margin:10px 0 16px"><button class="p" id="pSave">Als Preset speichern</button></div>
+   ${mine.length?mine.map(x=>`<div class="li" data-i="${x.i}"><span>${x.name}</span><button data-a="load">Laden</button><button data-a="del">✕</button></div>`).join(''):'<p style="text-align:center;opacity:.6">Noch keine Presets für diesen Timer.</p>'}
+   <div class="btns"><button onclick="closeModal()">Schließen</button></div>`,m=>{
+    $('#pSave').onclick=()=>{const n=$('#pn').value.trim()||describe(mode,P[mode]);all.push({key,name:n,data:JSON.parse(JSON.stringify(getCur()))});store.set('presets',all);closeModal();toast('Preset gespeichert')};
+    m.querySelectorAll('.li').forEach(li=>li.onclick=e=>{const a=e.target.dataset.a,i=+li.dataset.i;
+      if(a==='load'){apply(all[i].data);closeModal()}
+      if(a==='del'){all.splice(i,1);store.set('presets',all);closeModal();presetSheet(getCur,apply)}});
+  });
+}
+$('#presetBtn').onclick=()=>presetSheet(()=>P[mode],d=>{P[mode]=Object.assign({},DEF[mode],d);saveP();renderCfg()});
+$('#mixPresetBtn').onclick=()=>{const m0=mode;mode='mix';presetSheet(()=>MIX,d=>{MIX=d;saveP();renderMix()});mode=m0};
+
+/* ---------- MIX ---------- */
+function renderMix(){
+  $('#mixList').innerHTML=MIX.length?MIX.map((b,i)=>`<div class="blk" style="--bc:${COL[b.m]}" data-i="${i}"><div data-a="edit"><b>${i+1}. ${NAME[b.m]}</b><small>${describe(b.m,b.p)}${i<MIX.length-1?` · danach ${fmt(b.gap)} Pause`:''}</small></div><button data-a="up">↑</button><button data-a="del">✕</button></div>`).join(''):'<p style="opacity:.6">Füge unten Timer-Blöcke hinzu.</p>';
+  $('#mixAdd').innerHTML=['amrap','fortime','emom','tabata'].map(m=>`<button data-m="${m}" style="background:${COL[m]}">+ ${NAME[m]}</button>`).join('');
+  const ph=mixPhases();
+  $('#mStart').innerHTML=`START${MIX.length&&!openEnded(ph)?`<small>Gesamtzeit: ${fmt(totalOf(ph))}</small>`:''}`;
+}
+function mixPhases(){const out=[];MIX.forEach((b,i)=>{out.push(...blockPhases(b.m,b.p).map(x=>({...x,sub:`${i+1}/${MIX.length} · ${x.sub||NAME[b.m]}`})));
+  if(i<MIX.length-1&&b.gap>0)out.push({k:'rest',dur:b.gap,label:'Pause',sub:`Nächster Block: ${NAME[MIX[i+1].m]}`,m:b.m})});return out}
+$('#mixAdd').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;MIX.push({m:b.dataset.m,p:Object.assign({},DEF[b.dataset.m]),gap:30});saveP();renderMix()};
+$('#mixList').onclick=e=>{const el=e.target.closest('.blk');if(!el)return;const i=+el.dataset.i,a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='del'){MIX.splice(i,1);saveP();renderMix()}
+  else if(a==='up'&&i>0){[MIX[i-1],MIX[i]]=[MIX[i],MIX[i-1]];saveP();renderMix()}
+  else if(a==='edit')editBlock(i)};
+function editBlock(i){
+  const b=MIX[i];document.documentElement.style.setProperty('--mc',COL[b.m]);
+  const fs=[...FIELDS[b.m].map(f=>[f[0],f[1],f[2]]),['gap','Pause danach','time']];
+  if(b.m==='emom')fs.push(['death','Death By (0/1)','count']);
+  const get=k=>k==='gap'?b.gap:k==='death'?(b.p.death?1:0):b.p[k];
+  modal(`<h2>${NAME[b.m]}</h2>${fs.map(([k,l,kind])=>`<div style="margin:10px 0"><div style="opacity:.7;font-size:13px;margin-bottom:4px">${l}</div><div class="box" style="width:100%" data-k="${k}" data-kind="${kind}">${kind==='time'?fmt(get(k)):get(k)}</div></div>`).join('')}<div class="btns"><button class="p" id="bOk">Fertig</button></div>`,m=>{
+    m.querySelectorAll('.box').forEach(bx=>bx.onclick=()=>{const k=bx.dataset.k,kind=bx.dataset.kind;
+      editVal(kind,get(k),k,v=>{if(k==='gap')b.gap=v;else if(k==='death')b.p.death=!!v;else b.p[k]=v;saveP();editBlock(i);renderMix()})});
+    $('#bOk').onclick=()=>{closeModal();renderMix()};
+  });
+}
+$('#mNote').onclick=()=>askNote(t=>{notes=t;$('#mNote').textContent=t?'Notiz bearbeiten':'Notizen hinzufügen'});
+$('#mShare').onclick=()=>share('MIX:\n'+MIX.map((b,i)=>`${i+1}. ${describe(b.m,b.p)}`).join('\n')+(notes?'\n'+notes:'')+'\n– Interval Studio');
+$('#mStart').onclick=()=>{if(!MIX.length)return;startWorkout(mixPhases(),{title:'MIX',m:'mix',desc:'MIX: '+MIX.map(b=>NAME[b.m]).join(' → ')})};
+
+/* ---------- stretch ---------- */
+const STRETCH=['Nackenrollen','Schulter & Brust (Türrahmen)','Trizeps hinter dem Kopf','Hüftbeuger (Ausfallschritt)','Oberschenkel vorne (Quad)','Oberschenkel hinten (Hamstring)','Taube (Gesäß)','Kindhaltung (Rücken)','Waden (Wand)'];
+function renderStretch(){$('#sList').innerHTML=STRETCH.map((s,i)=>`<div class="sw"><span>${i+1}. ${s}</span></div>`).join('')}
+$('#sStart').onclick=()=>{const d=+$('#sDur').value;const ph=[];
+  STRETCH.forEach((s,i)=>{ph.push({k:'work',dur:d,label:s,sub:`${i+1}/${STRETCH.length}`,m:'tabata'});if(i<STRETCH.length-1)ph.push({k:'rest',dur:5,label:'Wechsel',sub:'Nächste: '+STRETCH[i+1],m:'tabata'})});
+  startWorkout(ph,{title:'STRETCH',m:'tabata',desc:'Cool-Down & Stretch'})};
 
 /* ---------- engine ---------- */
-const S={state:'idle',plan:null,i:0,end:0,left:0,start:0,elapsed:0};
-function rebuild(){
-  S.plan=plan();
-  const p=S.plan;
-  if(p.up){$('#sum').textContent=p.cap?'Stoppuhr, Limit '+fmt(p.cap):'Stoppuhr ohne Limit';$('#time').textContent='00:00';}
-  else{const tot=p.phases.filter(x=>x.t!=='prep').reduce((a,x)=>a+x.dur,0);$('#sum').textContent='Gesamtzeit: '+fmt(tot);$('#time').textContent=fmt(p.phases[1]?p.phases[1].dur:0)}
-  $('#phase').textContent='Bereit';$('#meta').innerHTML='&nbsp;';$('#ring').classList.remove('rest');$('#fg').style.strokeDashoffset=C;
-}
-function startPhase(i){
-  const p=S.plan.phases[i];S.i=i;S.left=p.dur;S.end=Date.now()+p.dur*1000;S.beeped=-1;
-  $('#ring').classList.toggle('rest',p.t==='rest');
-  $('#phase').textContent=p.label;
-  const parts=[];if(p.t!=='prep'){if(p.sets>1)parts.push('Satz '+p.s+'/'+p.sets);if(p.R>1)parts.push('Runde '+p.r+'/'+p.R)}
-  const remain=S.plan.phases.slice(i+1).reduce((a,x)=>a+x.dur,0)+p.dur;
-  S.remainBase=S.plan.phases.slice(i+1).reduce((a,x)=>a+x.dur,0);
-  S.parts=parts.join(' · ');
-  if(p.t!=='prep')cue(p.t==='work'?'go':'rest');else cue('tick');
-  duck(p.t==='rest');
-}
-function tick(){
-  if(S.state!=='run')return;
-  const p=S.plan;
-  if(p.up){
-    const e=(Date.now()-S.start)/1000+S.elapsed;
-    $('#time').textContent=fmt(Math.floor(e));
-    $('#fg').style.strokeDashoffset=p.cap?C*(1-Math.min(1,e/p.cap)):0;
-    if(p.cap&&e>=p.cap)finish();
-    return;
-  }
-  const ph=p.phases[S.i];
-  S.left=Math.max(0,(S.end-Date.now())/1000);
-  const sec=Math.ceil(S.left);
-  $('#time').textContent=fmt(S.left);
-  $('#fg').style.strokeDashoffset=C*(1-S.left/ph.dur);
-  $('#meta').textContent=(S.parts?S.parts+' · ':'')+'Rest '+fmt(S.left+S.remainBase);
-  if(sec<=3&&sec>0&&sec!==S.beeped&&ph.dur>3){S.beeped=sec;cue('tick')}
-  if(S.left<=0){
-    if(S.i+1>=p.phases.length)finish();else startPhase(S.i+1);
-  }
-}
-setInterval(tick,100);
-function begin(){
-  initAudio();
-  if(!S.plan)rebuild();
-  if(S.state==='idle'){
-    if(S.plan.up){S.start=Date.now();S.elapsed=0;$('#phase').textContent='Läuft'}
-    else startPhase(0);
-    if($('#mAuto').checked&&music.list.length&&music.a.paused)playTrack(music.i>=0?music.i:0);
-  }else if(S.state==='pause'){
-    if(S.plan.up)S.start=Date.now();else S.end=Date.now()+S.left*1000;
-  }
-  S.state='run';$('#go').textContent='Pause';wake(true);
-}
-function pause(){
-  if(S.plan.up)S.elapsed+=(Date.now()-S.start)/1000;
-  S.state='pause';$('#go').textContent='Weiter';wake(false);
-}
-function reset(){S.state='idle';$('#go').textContent='Start';wake(false);duck(false);rebuild()}
-function finish(){
-  S.state='idle';$('#go').textContent='Start';$('#phase').textContent='Geschafft!';$('#time').textContent='🎉';$('#meta').textContent='Workout beendet';
-  $('#fg').style.strokeDashoffset=0;cue('end');duck(false);wake(false);
-}
-$('#go').onclick=()=>S.state==='run'?pause():begin();
-$('#reset').onclick=reset;
-$('#skip').onclick=()=>{if(S.state==='idle'||S.plan.up)return;if(S.i+1>=S.plan.phases.length)finish();else startPhase(S.i+1)};
-
-/* ---------- sound / vibration / wake ---------- */
-let ac;
+const S={state:'idle',ph:[],i:0,end:0,left:0,t0:0,e:0,worked:0,last:0,rounds:0,meta:null};
+let ac,wl=null;
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function tone(f,d,t=0,v=.35){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;o.type='sine';
-  gn.gain.setValueAtTime(v,ac.currentTime+t);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);
-  o.connect(gn);gn.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.02)}
-function cue(k){
-  if($('#oSound').checked){
-    if(k==='tick')tone(660,.12);
-    if(k==='go'){tone(988,.25);tone(1318,.35,.1)}
-    if(k==='rest'){tone(523,.3)}
-    if(k==='end'){[0,.2,.4,.7].forEach((t,i)=>tone(i==3?1568:880,.3,t))}
-  }
-  if($('#oVib').checked&&navigator.vibrate){try{navigator.vibrate(k==='end'?[200,100,200,100,400]:k==='go'?[150]:k==='rest'?[80,60,80]:[30])}catch(e){}}
+function tone(f,d,t=0,v=.4){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
+  g.gain.setValueAtTime(v,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);
+  o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.02)}
+function cue(k,txt){
+  if(SET.sound){if(k==='tick')tone(660,.12);if(k==='go'){tone(988,.25);tone(1318,.35,.1)}if(k==='rest')tone(523,.3);
+    if(k==='end')[0,.2,.4,.7].forEach((t,i)=>tone(i===3?1568:880,.3,t))}
+  if(SET.vib&&navigator.vibrate){try{navigator.vibrate(k==='end'?[200,100,200,100,400]:k==='go'?[150]:k==='rest'?[80,60,80]:[30])}catch(e){}}
+  if(txt)say(txt);
 }
-let wl=null;
-async function wake(on){try{if(on&&$('#oWake').checked&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){}}
+async function wake(on){try{if(on&&SET.wake&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){await wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.state==='run')wake(true)});
 
-/* ---------- music ---------- */
-const music={a:new Audio(),list:[],i:-1};
-const vol=()=>$('#mVol').value/100;
-function duck(rest){music.a.volume=(rest&&$('#mDuck').checked)?vol()*.3:vol()}
-function renderPl(){
-  const ul=$('#pl');ul.innerHTML='';
-  music.list.forEach((t,i)=>{
-    const li=document.createElement('li');li.className=i===music.i?'cur':'';
-    li.innerHTML='<span></span><button aria-label="Entfernen">✕</button>';
-    li.querySelector('span').textContent=(i===music.i?'▶ ':'')+t.name;
-    li.onclick=()=>playTrack(i);
-    li.querySelector('button').onclick=e=>{e.stopPropagation();
-      URL.revokeObjectURL(t.url);music.list.splice(i,1);
-      if(i===music.i){music.a.pause();music.i=-1;$('#np').textContent='Keine Musik geladen'}else if(i<music.i)music.i--;
-      renderPl()};
-    ul.append(li)});
+function startWorkout(phases,meta){
+  initAudio();
+  const ph=[];if(SET.prep>0)ph.push({k:'prep',dur:SET.prep,label:'Mach dich bereit',sub:meta.desc,m:meta.m});
+  ph.push(...phases);
+  Object.assign(S,{ph,meta,i:0,state:'run',worked:0,rounds:0,last:Date.now(),e:0});
+  S.meta.notes=notes;
+  go('run');wake(true);enter(0);
+  $('#rTitle').textContent=meta.title;
 }
-function playTrack(i){
-  if(!music.list.length)return;
-  music.i=(i+music.list.length)%music.list.length;
-  const t=music.list[music.i];music.a.src=t.url;
-  music.a.play().catch(()=>{});
-  $('#np').textContent='♪ '+t.name;renderPl();
+function enter(i){
+  const p=S.ph[i];S.i=i;S.beeped=-1;S.t0=Date.now();S.e=0;S.left=p.dur;S.end=Date.now()+p.dur*1000;
+  const c=COL[p.m]||'#444';
+  const bg=p.k==='rest'?'#111':p.k==='prep'?'#222':c;
+  document.getElementById('v-run').style.setProperty('--rc',bg+(p.k==='work'||p.k==='up'?'f2':'ee'));
+  $('#rLab').textContent=p.label;$('#rSub').textContent=p.k==='prep'?p.sub||'':p.sub||'';
+  const nx=S.ph[i+1];$('#rNext').textContent=nx?`Als Nächstes: ${nx.label}${nx.k==='up'?'':' · '+fmt(nx.dur)}`:'Letzter Abschnitt';
+  $('#rRound').style.display=(p.amrap&&!SET.hideRound)?'':'none';
+  if(p.amrap){S.rounds=S.rounds||0;updRound()}
+  $('#rRound').textContent=p.k==='up'?'':$('#rRound').textContent;
+  if(p.k==='up'){$('#rRound').style.display='';$('#rRound').textContent='FERTIG ✓'}
+  $('#rSkip').style.visibility=p.k==='up'?'hidden':'';
+  $('#rGo').textContent='❚❚';
+  if(p.k==='work'||p.k==='up')cue('go',i===(S.ph[0].k==='prep'?1:0)?'Los!':'Los');
+  else if(p.k==='rest')cue('rest','Pause');else cue('tick');
+  render();
 }
-function nextTrack(d=1){
-  if(!music.list.length)return;
-  if($('#mShuf').checked&&music.list.length>1){let n;do{n=Math.random()*music.list.length|0}while(n===music.i);playTrack(n)}
-  else playTrack(music.i+d);
+function updRound(){$('#rRound').textContent=`+1 Runde  (${S.rounds})`}
+$('#rRound').onclick=()=>{const p=S.ph[S.i];if(p.k==='up'){nextPhase();return}S.rounds++;updRound();if(SET.vib&&navigator.vibrate)navigator.vibrate(20)};
+function render(){
+  const p=S.ph[S.i];if(!p)return;
+  let t,frac;
+  if(p.k==='up'){t=S.e;frac=p.dur?Math.min(1,S.e/p.dur):0}else{t=S.left;frac=1-S.left/p.dur}
+  const txt=p.k==='up'?fmt(Math.floor(t)):fmt(t);
+  $('#rTime').textContent=txt;$('#rBar').style.width=(frac*100)+'%';
+  $('#tvTimeP').textContent=txt;$('#tvTimeF').textContent=txt;$('#tvPhaseF').textContent=p.label;
 }
-$('#mAdd').onclick=()=>$('#mFile').click();
-$('#mFile').onchange=e=>{
-  [...e.target.files].forEach(f=>music.list.push({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));
-  e.target.value='';renderPl();if(music.i<0&&music.list.length)playTrack(0);
+function tick(){
+  const now=Date.now();
+  if(S.state!=='run'){S.last=now;return}
+  S.worked+=(now-S.last)/1000;S.last=now;
+  const p=S.ph[S.i];if(!p)return;
+  if(p.k==='up'){S.e=(now-S.t0)/1000;render();if(p.dur&&S.e>=p.dur)nextPhase();return}
+  S.left=Math.max(0,(S.end-now)/1000);render();
+  const sec=Math.ceil(S.left);
+  if(sec<=3&&sec>0&&sec!==S.beeped&&p.dur>3){S.beeped=sec;cue('tick',String(sec))}
+  if(S.left<=0)nextPhase();
+}
+setInterval(tick,100);
+function nextPhase(){if(S.i+1>=S.ph.length)finish();else enter(S.i+1)}
+$('#rGo').onclick=()=>{
+  if(S.state==='run'){S.state='pause';S.pausedLeft=S.left;S.pausedE=S.e;$('#rGo').textContent='▶';wake(false)}
+  else if(S.state==='pause'){const p=S.ph[S.i];S.state='run';S.last=Date.now();
+    if(p.k==='up')S.t0=Date.now()-S.pausedE*1000;else S.end=Date.now()+S.pausedLeft*1000;$('#rGo').textContent='❚❚';wake(true)}
 };
-$('#mPlay').onclick=()=>{if(music.i<0)return playTrack(0);music.a.paused?music.a.play():music.a.pause()};
-$('#mNext').onclick=()=>nextTrack(1);$('#mPrev').onclick=()=>nextTrack(-1);
-music.a.onplay=()=>$('#mPlay').textContent='⏸';music.a.onpause=()=>$('#mPlay').textContent='▶';
-music.a.onended=()=>nextTrack(1);
-music.a.ontimeupdate=()=>{if(music.a.duration&&!seeking)$('#mSeek').value=music.a.currentTime/music.a.duration*1000};
-let seeking=false;
-$('#mSeek').oninput=e=>{seeking=true;if(music.a.duration)music.a.currentTime=e.target.value/1000*music.a.duration};
-$('#mSeek').onchange=()=>seeking=false;
-$('#mVol').oninput=()=>{duck(S.state==='run'&&S.plan&&!S.plan.up&&S.plan.phases[S.i]?.t==='rest');store.set('vol',$('#mVol').value)};
-['mAuto','mDuck','mShuf'].forEach(id=>{const e=$('#'+id);e.checked=store.get(id,e.checked);e.onchange=()=>{store.set(id,e.checked);if(id==='mDuck')duck(false)}});
-$('#mVol').value=store.get('vol',80);music.a.volume=vol();
-
-/* ---------- styling ---------- */
-const THEMES=[['Lila Ozean','#6d28d9','#0ea5e9',160],['Sunset','#f97316','#db2777',150],['Wald','#065f46','#84cc16',160],['Nacht','#0f172a','#4338ca',170],
-              ['Glut','#7f1d1d','#f59e0b',140],['Candy','#ec4899','#8b5cf6',130],['Eis','#0891b2','#a7f3d0',200],['Mono','#111827','#4b5563',160]];
-let theme=store.get('theme',{c1:'#6d28d9',c2:'#0ea5e9',ang:160});
-function applyTheme(){
-  const r=document.documentElement.style;r.setProperty('--c1',theme.c1);r.setProperty('--c2',theme.c2);r.setProperty('--ang',theme.ang+'deg');
-  $('#c1').value=theme.c1;$('#c2').value=theme.c2;$('#ang').value=theme.ang;store.set('theme',theme);
-  $$('#sw button').forEach((b,i)=>b.classList.toggle('on',THEMES[i][1]==theme.c1&&THEMES[i][2]==theme.c2&&THEMES[i][3]==theme.ang));
+$('#rSkip').onclick=()=>{if(S.state!=='idle')nextPhase()};
+$('#rReset').onclick=()=>{if(S.state==='idle')return;S.rounds=0;S.worked=0;enter(0);S.state='run';S.last=Date.now();$('#rGo').textContent='❚❚'};
+$('#rClose').onclick=()=>modal(`<h2>Workout beenden?</h2><div class="btns"><button onclick="closeModal()">Weiter</button><button class="p" id="qy" style="background:#e53935">Beenden</button></div>`,()=>{
+  $('#qy').onclick=()=>{closeModal();stop();go('home')}});
+function stop(){S.state='idle';wake(false);try{speechSynthesis.cancel()}catch(e){}}
+function finish(){
+  S.state='idle';wake(false);cue('end','Geschafft!');
+  const worked=Math.round(S.worked-(SET.prep||0));
+  const hasRounds=S.ph.some(x=>x.amrap);
+  modal(`<h2>🎉 Geschafft!</h2><p style="text-align:center;font-size:30px;margin:6px 0;font-weight:700">${fmt(Math.max(0,worked))}</p>
+   <p style="text-align:center;opacity:.8;margin:0 0 12px">${S.meta.desc}${hasRounds?` · ${S.rounds} Runden`:''}</p>
+   <textarea id="fn" placeholder="Notizen (Gewichte, Ergebnis …)">${(S.meta.notes||'').replace(/</g,'&lt;')}</textarea>
+   <div class="btns"><button id="fNo">Verwerfen</button><button class="p" id="fOk">Im Log speichern</button></div>`,()=>{
+    $('#fNo').onclick=()=>{closeModal();go('home')};
+    $('#fOk').onclick=()=>{const L=store.get('log',[]);
+      L.unshift({d:Date.now(),m:S.meta.m,title:S.meta.title,desc:S.meta.desc,secs:Math.max(0,worked),rounds:hasRounds?S.rounds:null,notes:$('#fn').value});
+      store.set('log',L.slice(0,500));closeModal();go('log')}});
 }
-THEMES.forEach(([n,a,b,d])=>{const e=document.createElement('button');e.textContent=n;e.style.background=`linear-gradient(${d}deg,${a},${b})`;
-  e.onclick=()=>{theme={c1:a,c2:b,ang:d};applyTheme()};$('#sw').append(e)});
-$('#c1').oninput=e=>{theme.c1=e.target.value;applyTheme()};
-$('#c2').oninput=e=>{theme.c2=e.target.value;applyTheme()};
-$('#ang').oninput=e=>{theme.ang=+e.target.value;applyTheme()};
-['oSound','oVib','oWake'].forEach(id=>{const e=$('#'+id);e.checked=store.get(id,true);e.onchange=()=>store.set(id,e.checked)});
 
-applyTheme();buildModes();buildFields();rebuild();
+/* ---------- log ---------- */
+function renderLog(){
+  const L=store.get('log',[]);
+  $('#logList').innerHTML=L.length?L.map((e,i)=>`<div class="card"><div class="entry"><span class="d" style="background:${COL[e.m]||'#999'}"></span><div><b>${e.title}</b><small>${new Date(e.d).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})} · ${fmt(e.secs)}${e.rounds!=null?' · '+e.rounds+' Runden':''}</small><small>${e.desc||''}</small>${e.notes?`<p>${e.notes.replace(/</g,'&lt;')}</p>`:''}</div><button class="x" data-del="${i}">✕</button></div></div>`).join(''):'<div class="empty">Noch keine Workouts im Log.<br>Beende ein Workout und speichere es hier.</div>';
+}
+$('#logList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const L=store.get('log',[]);L.splice(+b.dataset.del,1);store.set('log',L);renderLog()};
+$('#clearLog').onclick=()=>modal(`<h2>Log löschen?</h2><div class="btns"><button onclick="closeModal()">Abbrechen</button><button class="p" id="cl" style="background:#e53935">Löschen</button></div>`,()=>{$('#cl').onclick=()=>{store.set('log',[]);closeModal()}});
+
+/* ---------- TV ---------- */
+const TV=Object.assign({coach:'',box:'',logo:null},store.get('tv',{}));
+function renderTv(){
+  $('#tvCoach').value=TV.coach;$('#tvBox').value=TV.box;
+  const d=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',' ·');
+  ['P','F'].forEach(s=>{$('#tvBox'+s).textContent=TV.box||'z. B. CrossFit Elbwerk';$('#tvDate'+s).textContent=d;
+    const im=$('#tvLogo'+s);im.hidden=!TV.logo;if(TV.logo)im.src=TV.logo});
+}
+$('#tvCoach').oninput=e=>{TV.coach=e.target.value;store.set('tv',TV)};
+$('#tvBox').oninput=e=>{TV.box=e.target.value;store.set('tv',TV);renderTv()};
+$('#tvLogoBtn').onclick=()=>$('#tvLogoFile').click();
+$('#tvLogoFile').onchange=e=>{const f=e.target.files[0];if(f)resizeImg(f,240,d=>{TV.logo=d;store.set('tv',TV);renderTv()});e.target.value=''};
+$('#tvLogoDel').onclick=()=>{TV.logo=null;store.set('tv',TV);renderTv()};
+function openTvFull(){renderTv();$('#tvfull').classList.add('on');try{$('#tvfull').requestFullscreen&&$('#tvfull').requestFullscreen()}catch(e){}}
+$('#tvMirror').onclick=openTvFull;$('#rTv').onclick=openTvFull;
+$('#tvfull').onclick=()=>{$('#tvfull').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+
+renderCfg();renderMix();
 </script>
 </body>
 </html>
