@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Sperrt jeden Netzwerkzugriff: nur eingebettetes Skript/CSS und lokale Audiodateien erlaubt -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src file:; connect-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Sprachnachrichten</title>
+<style>
+  :root { --bg:#f6f6f4; --karte:#fff; --text:#1d1d1b; --leise:#6b6b66; --linie:#e2e1dc; --akzent:#0f6e5c; --mark:#ffe58a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161716; --karte:#202220; --text:#ecece8; --leise:#9a9a94; --linie:#33352f; --akzent:#5cc4a8; --mark:#7a6413; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; }
+  header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--linie); padding:12px 16px; }
+  .zeile { display:flex; gap:8px; flex-wrap:wrap; max-width:900px; margin:0 auto; align-items:center; }
+  h1 { font-size:18px; margin:0 12px 0 0; }
+  input, select { font:inherit; padding:8px 10px; border:1px solid var(--linie); border-radius:8px; background:var(--karte); color:var(--text); }
+  #suche { flex:1 1 220px; unicode-bidi:plaintext; }
+  #info { color:var(--leise); font-size:13px; max-width:900px; margin:6px auto 0; }
+  main { max-width:900px; margin:0 auto; padding:12px 16px 120px; }
+  .karte { background:var(--karte); border:1px solid var(--linie); border-radius:10px; margin-bottom:8px; }
+  .kopf { display:flex; gap:12px; padding:10px 14px; cursor:pointer; align-items:baseline; flex-wrap:wrap; }
+  .kopf b { min-width:120px; }
+  .play { border:0; border-radius:50%; width:30px; height:30px; flex:none; cursor:pointer; background:var(--akzent); color:var(--karte); font-size:12px; align-self:center; }
+  .meta { color:var(--leise); font-size:13px; }
+  .segs { border-top:1px solid var(--linie); padding:6px 0; }
+  .seg { display:flex; gap:12px; padding:4px 14px; cursor:pointer; }
+  .seg:hover, .treffer:hover { background:color-mix(in srgb, var(--akzent) 10%, transparent); }
+  .t { color:var(--akzent); font-variant-numeric:tabular-nums; min-width:44px; flex:none; }
+  .txt { unicode-bidi:plaintext; text-align:start; flex:1; }
+  .treffer { padding:10px 14px; cursor:pointer; }
+  mark { background:var(--mark); color:inherit; border-radius:3px; padding:0 1px; }
+  footer { position:fixed; bottom:0; left:0; right:0; background:var(--karte); border-top:1px solid var(--linie); padding:8px 16px; }
+  footer .zeile { flex-wrap:nowrap; }
+  #jetzt { font-size:13px; color:var(--leise); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:40%; }
+  audio { flex:1; min-width:0; }
+  .leer { color:var(--leise); text-align:center; padding:40px 0; }
+  .stern { border:0; background:none; cursor:pointer; font-size:20px; line-height:1; padding:0 2px; color:#d4a000; flex:none; }
+  .filter { font:inherit; padding:8px 10px; border:1px solid var(--linie); border-radius:8px; background:var(--karte); color:var(--text); cursor:pointer; }
+  .filter[aria-pressed="true"] { border-color:#d4a000; background:color-mix(in srgb, #d4a000 18%, var(--karte)); }
+</style>
+</head>
+<body>
+<header>
+  <div class="zeile">
+    <h1>Sprachnachrichten</h1>
+    <input id="suche" type="search" placeholder="Suchen … / بحث …" autocomplete="off">
+    <select id="person"><option value="">Alle Personen</option></select>
+    <select id="sort"><option value="neu">Neueste zuerst</option><option value="alt">Älteste zuerst</option></select>
+    <button id="nurstern" class="filter" aria-pressed="false">☆ Nur markierte</button>
+  </div>
+  <div id="info"></div>
+</header>
+<main id="liste"></main>
+<footer><div class="zeile"><span id="jetzt">Nichts ausgewählt</span><audio id="player" controls preload="none"></audio></div></footer>
+
+<script>
+const DATEN = /*DATEN*/[];
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const zeit = s => { s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+// Suche tolerant machen: Arabische Vokalzeichen ignorieren, Alef/Ya/Ta-marbuta-Varianten angleichen, Groß/klein egal.
+const TASHKEEL = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/;
+const ERSATZ = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه"};
+function norm(t) {
+  let s = "", pos = [];
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (TASHKEEL.test(c)) continue;
+    let n = ERSATZ[c] || c.toLowerCase();
+    if (n.length !== 1) n = c;
+    s += n; pos.push(i);
+  }
+  return { s, pos };
+}
+DATEN.forEach(a => a.segmente.forEach(seg => seg.n = norm(seg.text)));
+
+function hervorheben(seg, q) {
+  const { s, pos } = seg.n, t = seg.text;
+  let aus = "", letzte = 0, i = s.indexOf(q);
+  while (i !== -1) {
+    const a = pos[i], b = pos[i + q.length - 1] + 1;
+    aus += esc(t.slice(letzte, a)) + "<mark>" + esc(t.slice(a, b)) + "</mark>";
+    letzte = b; i = s.indexOf(q, i + q.length);
+  }
+  return aus + esc(t.slice(letzte));
+}
+
+const personen = [...new Set(DATEN.map(a => a.person))].sort((a, b) => a.localeCompare(b));
+personen.forEach(p => $("#person").add(new Option(p, p)));
+
+// Markierungen (Sterne) werden nur hier im Browser gespeichert, nicht im Internet.
+let sterne = new Set();
+try { sterne = new Set(JSON.parse(localStorage.getItem("sterne") || "[]")); } catch (e) {}
+const speichern = () => { try { localStorage.setItem("sterne", JSON.stringify([...sterne])); } catch (e) {} };
+const sternHtml = a => `<button class="stern" data-stern="${a.id}" title="Markieren">${sterne.has(a.id) ? "★" : "☆"}</button>`;
+const nurStern = () => $("#nurstern").getAttribute("aria-pressed") === "true";
+DATEN.forEach((a, i) => a.i = i);
+
+function kopfHtml(a) {
+  return `<button class="play" title="Von Anfang an abspielen" data-a="${a.i}" data-t="0">▶</button>${sternHtml(a)}<b dir="auto">${esc(a.person)}</b><span>${a.datum}</span><span class="meta">${zeit(a.dauer)} · ${a.sprache || "kein Text"} · <span dir="auto">${esc(a.name)}</span></span>`;
+}
+
+function zeigen() {
+  const q = norm($("#suche").value.trim()).s;
+  const p = $("#person").value;
+  const auswahl = DATEN.filter(a => (!p || a.person === p) && (!nurStern() || sterne.has(a.id)));
+  if ($("#sort").value === "alt") auswahl.reverse();
+  let html = "", anzahl = 0;
+
+  if (!q) {
+    for (const a of auswahl)
+      html += `<div class="karte"><div class="kopf" data-a="${a.i}" data-auf="1">${kopfHtml(a)}</div><div class="segs" hidden></div></div>`;
+    $("#info").textContent = `${auswahl.length} Aufnahmen · Klick öffnet den Text`;
+  } else {
+    for (const a of auswahl) for (const seg of a.segmente) {
+      if (!seg.n.s.includes(q)) continue;
+      if (++anzahl > 500) continue;
+      html += `<div class="karte treffer" data-a="${a.i}" data-t="${seg.start}">
+        <div class="meta">${sternHtml(a)} <b dir="auto">${esc(a.person)}</b> · ${a.datum} · <span class="t">${zeit(seg.start)}</span></div>
+        <div class="txt" dir="auto">${hervorheben(seg, q)}</div></div>`;
+    }
+    $("#info").textContent = anzahl ? `${anzahl} Treffer${anzahl > 500 ? " (die ersten 500 angezeigt)" : ""} · Klick spielt die Stelle ab` : "";
+  }
+  const leer = !DATEN.length ? "Noch keine Transkripte vorhanden" : nurStern() && !sterne.size ? "Noch nichts markiert – klick auf ☆ bei einer Aufnahme" : "Keine Treffer";
+  $("#liste").innerHTML = html || `<div class="leer">${leer}</div>`;
+}
+
+function abspielen(a, t) {
+  const pl = $("#player");
+  if (pl.dataset.id !== a.id) { pl.src = a.src; pl.dataset.id = a.id; }
+  $("#jetzt").innerHTML = `<bdi>${esc(a.person)}</bdi> · ${a.datum} · ab ${zeit(t)}`;
+  const los = () => { pl.currentTime = Math.max(0, t - 0.3); pl.play(); };
+  if (pl.readyState >= 1) los(); else { pl.addEventListener("loadedmetadata", los, { once: true }); pl.load(); }
+}
+
+$("#liste").addEventListener("click", e => {
+  const st = e.target.closest("[data-stern]");
+  if (st) {  // Stern an/aus
+    const id = st.dataset.stern;
+    sterne.has(id) ? sterne.delete(id) : sterne.add(id);
+    speichern();
+    document.querySelectorAll(`[data-stern="${id}"]`).forEach(b => b.textContent = sterne.has(id) ? "★" : "☆");
+    if (nurStern()) zeigen();
+    return;
+  }
+  const el = e.target.closest("[data-a]");
+  if (!el) return;
+  const a = DATEN[el.dataset.a];
+  if (el.dataset.auf) {  // Transkript auf-/zuklappen
+    const box = el.nextElementSibling;
+    if (!box.innerHTML) box.innerHTML = a.segmente.map(s =>
+      `<div class="seg" data-a="${el.dataset.a}" data-t="${s.start}"><span class="t">${zeit(s.start)}</span><span class="txt" dir="auto">${esc(s.text)}</span></div>`).join("") || `<div class="seg meta" data-a="${el.dataset.a}" data-t="0">(kein Text erkannt – hier klicken zum Anhören)</div>`;
+    box.hidden = !box.hidden;
+  } else abspielen(a, +el.dataset.t);
+});
+$("#suche").addEventListener("input", zeigen);
+$("#person").addEventListener("change", zeigen);
+$("#sort").addEventListener("change", zeigen);
+$("#nurstern").addEventListener("click", e => {
+  const an = !nurStern();
+  e.currentTarget.setAttribute("aria-pressed", an);
+  e.currentTarget.textContent = (an ? "★" : "☆") + " Nur markierte";
+  zeigen();
+});
+zeigen();
+</script>
+</body>
+</html>
