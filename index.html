@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Timer</title>
+<meta name="claude:search" content="A smart countdown timer app with quick presets, natural-language input like '25m' or '1h 30m', multiple simultaneous timers, a Pomodoro focus/break cycle, progress rings and a beep when time is up. Dark minimal look. Also known as a kitchen timer, multi-timer or Pomodoro timer.">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--fg:#eef0f4;--mut:#8b92a1;--acc:#6ee7b7;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:24px 16px 60px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 20px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:140px;background:var(--card);border:1px solid #2a2f3a;color:var(--fg);padding:12px 14px;border-radius:10px;font-size:16px}
+input:focus{outline:2px solid var(--acc);border-color:transparent}
+button{background:var(--card);color:var(--fg);border:1px solid #2a2f3a;padding:10px 14px;border-radius:10px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.p{background:var(--acc);color:#06281c;border:0;font-weight:600}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 24px}
+.presets button{border-radius:999px;padding:6px 14px}
+#err{color:var(--bad);min-height:20px;font-size:14px;margin-top:6px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.t{background:var(--card);border-radius:16px;padding:16px;text-align:center;position:relative}
+.t.done{outline:2px solid var(--bad);animation:fl 1s infinite}
+@keyframes fl{50%{outline-color:transparent}}
+.t .n{color:var(--mut);font-size:13px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg{width:130px;height:130px;transform:rotate(-90deg)}
+circle{fill:none;stroke-width:8}
+.bg{stroke:#262b36}.fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.t.low .fg{stroke:var(--warn)}.t.done .fg{stroke:var(--bad)}
+.time{font-size:30px;font-variant-numeric:tabular-nums;margin:-92px 0 56px;position:relative}
+.row{display:flex;gap:6px;justify-content:center}
+.row button{padding:6px 10px;font-size:13px}
+.x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--mut);padding:2px 8px}
+.empty{color:var(--mut);text-align:center;padding:30px;grid-column:1/-1}
+</style>
+</head>
+<body>
+<main>
+<h1>⏱ Smart Timer</h1>
+<p class="sub">Type a time like <b>25m</b>, <b>1h 30m</b>, <b>90s</b>, <b>5:00</b> or <b>10 tea</b>. Run as many as you like.</p>
+<form id="f">
+  <input id="in" placeholder="e.g. 3m pasta" autocomplete="off" autofocus>
+  <button class="p">Start</button>
+</form>
+<div id="err"></div>
+<div class="presets" id="pre"></div>
+<div id="list"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let timers=[],id=0,ctx;
+const presets=[["1m",60],["5m",300],["10m",600],["15m",900],["25m",1500],["45m",2700],["1h",3600],["🍅 Pomodoro",-1]];
+presets.forEach(([l,s])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>s<0?pomodoro():add(s,l);$('#pre').append(b)});
+
+function parse(t){
+  t=t.trim().toLowerCase();
+  let m=t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?\s*(.*)$/);
+  if(m){const a=+m[1],b=+m[2],c=m[3]!=null?+m[3]:null;
+    const s=c!=null?a*3600+b*60+c:a*60+b;return{s,name:m[4]}}
+  const re=/(\d+(?:\.\d+)?)\s*(h(?:ours?|rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)\b/g;
+  let s=0,hit=0,rest=t,x;
+  while((x=re.exec(t))){hit=1;const v=parseFloat(x[1]),u=x[2][0];s+=u=='h'?v*3600:u=='m'?v*60:v;rest=rest.replace(x[0],'')}
+  if(hit)return{s:Math.round(s),name:rest.trim()};
+  m=t.match(/^(\d+)\s*(.*)$/);
+  if(m)return{s:+m[1]*60,name:m[2]}; // bare number = minutes
+  return null;
+}
+$('#f').onsubmit=e=>{e.preventDefault();
+  const p=parse($('#in').value);
+  if(!p||p.s<=0){$('#err').textContent="Couldn't read that. Try 25m, 1h 30m or 5:00.";return}
+  $('#err').textContent='';add(p.s,p.name||fmtLabel(p.s));$('#in').value='';
+  beep(0.001); // unlock audio on user gesture
+};
+function fmtLabel(s){const h=s/3600|0,m=s%3600/60|0,x=s%60;return[h&&h+'h',m&&m+'m',x&&x+'s'].filter(Boolean).join(' ')}
+function add(sec,name,opts={}){
+  timers.push({id:++id,name,total:sec,left:sec,run:true,end:Date.now()+sec*1000,done:false,...opts});
+  render();
+}
+function pomodoro(){
+  // 4 x (25 focus + 5 break) chained; long break at end
+  const seq=[];for(let i=1;i<=4;i++){seq.push([`Focus ${i}/4`,1500]);seq.push([i==4?'Long break':'Break',i==4?900:300])}
+  const [n,s]=seq.shift();add(s,n,{seq});
+}
+function beep(v=0.3){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    [0,.25,.5].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=v;
+      o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.15)})}catch(e){}
+}
+function fmt(s){s=Math.ceil(s);const h=s/3600|0,m=s%3600/60|0,x=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':':'')+p(m)+':'+p(x)}
+const C=2*Math.PI*56;
+function render(){
+  const L=$('#list');
+  if(!timers.length){L.innerHTML='<div class="empty">No timers yet. Pick a preset or type one above.</div>';return}
+  L.innerHTML='';
+  timers.forEach(t=>{
+    const d=document.createElement('div');d.className='t';d.id='t'+t.id;
+    d.innerHTML=`<button class="x" title="Remove">✕</button><div class="n"></div>
+    <svg viewBox="0 0 130 130"><circle class="bg" cx="65" cy="65" r="56"/><circle class="fg" cx="65" cy="65" r="56" stroke-dasharray="${C}"/></svg>
+    <div class="time"></div>
+    <div class="row"><button data-a="tog"></button><button data-a="add">+1m</button><button data-a="rst">Reset</button></div>`;
+    d.querySelector('.n').textContent=t.name;
+    d.querySelector('.x').onclick=()=>{timers=timers.filter(o=>o!==t);render()};
+    d.querySelector('[data-a=tog]').onclick=()=>{
+      if(t.done)return;t.run=!t.run;if(t.run)t.end=Date.now()+t.left*1000;render()};
+    d.querySelector('[data-a=add]').onclick=()=>{t.left+=60;t.total+=60;t.end=Date.now()+t.left*1000;t.done=false;t.run=true;render()};
+    d.querySelector('[data-a=rst]').onclick=()=>{t.left=t.total;t.done=false;t.run=false;render()};
+    L.append(d);
+  });
+  tick();
+}
+function tick(){
+  let redo=false;
+  timers.forEach(t=>{
+    if(t.run&&!t.done){t.left=Math.max(0,(t.end-Date.now())/1000);
+      if(t.left<=0){t.done=true;t.run=false;beep();
+        if(document.hidden&&window.Notification&&Notification.permission=='granted')new Notification(t.name+' is done');
+        if(t.seq&&t.seq.length){const [n,s]=t.seq.shift();setTimeout(()=>{add(s,n,{seq:t.seq});t.seq=null},800);}
+        redo=true}}
+    const d=$('#t'+t.id);if(!d)return;
+    d.classList.toggle('done',t.done);d.classList.toggle('low',!t.done&&t.left<=10&&t.left>0);
+    d.querySelector('.time').textContent=t.done?'Done!':fmt(t.left);
+    d.querySelector('.fg').style.strokeDashoffset=C*(1-t.left/t.total);
+    d.querySelector('[data-a=tog]').textContent=t.done?'—':t.run?'Pause':'Resume';
+  });
+}
+setInterval(tick,200);
+render();
+</script>
+</body>
+</html>
